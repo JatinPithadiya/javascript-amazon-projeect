@@ -14,7 +14,7 @@ products.forEach(product => {
 
           <div class="product-rating-container">
             <img class="product-rating-stars"
-              src="images/ratings/rating-${product.rating.starts*10}.png">
+              src="images/ratings/rating-${product.rating.stars*10}.png">
             <div class="product-rating-count link-primary">
                 ${product.rating.count}
             </div>
@@ -46,7 +46,7 @@ products.forEach(product => {
             Added
           </div>
 
-          <button class="add-to-cart-button button-primary">
+          <button class="add-to-cart-button button-primary" data-product-id="${product.id}">
             Add to Cart
           </button>
         </div>`;
@@ -54,3 +54,23 @@ products.forEach(product => {
 
 //console.log(productHTML);
 document.querySelector('.js-products-grid').innerHTML = productHTML;
+
+document.querySelectorAll('.add-to-cart-button').forEach(button => {
+    button.addEventListener('click', () => {
+        const productId = button.dataset.productId;
+
+        let foundInCart ;
+        cart.forEach(item => {
+            if(item.id === productId){
+                foundInCart = item;
+            }
+        });
+
+        if(foundInCart){
+            foundInCart.quantity += 1;
+        } else{
+            cart.push({id :productId, quantity: 1});
+        }
+        console.log(cart);
+    });
+}); 
