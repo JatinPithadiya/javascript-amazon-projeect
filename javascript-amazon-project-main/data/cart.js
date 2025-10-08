@@ -1,4 +1,4 @@
-export const cart = [{
+export let cart = [{
     id: 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
     quantity: 2
 },  {
@@ -19,5 +19,16 @@ export function addToCart(productId) {
         } else{
             cart.push({id :productId, quantity: 1});
         }
+
+}
+
+export function removeFromCart(productId) {
+    const cartArr = [];
+    cart.forEach(item => {
+        if(item.id !== productId){
+            cartArr.push(item);
+        }
+    });
+    cart = cartArr;
 
 }
