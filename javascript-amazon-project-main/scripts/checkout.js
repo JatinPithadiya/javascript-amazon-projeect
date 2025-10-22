@@ -1,39 +1,46 @@
-import {cart, removeFromCart, calculateCartQuantatity, updateQuantity, updateDeliveryOption} from '../data/cart.js';
-import {products} from '../data/products.js';
+import { cart, removeFromCart, calculateCartQuantatity, updateQuantity, updateDeliveryOption } from '../data/cart.js';
+import { products } from '../data/products.js';
 import { formatCurrency } from './utils/money.js';
-import {hello} from 'https://unpkg.com/supersimpledev@1.0.1/hello.esm.js';
+import { hello } from 'https://unpkg.com/supersimpledev@1.0.1/hello.esm.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
-import {deliveryOptions} from '../data/deliveryOptions.js';
+import { deliveryOptions } from '../data/deliveryOptions.js';
 
 hello();
 const today = dayjs();
 const newdate = today.add(7, 'day');
 console.log(newdate.format('dddd,  MMMM D'));
 
+  function updateCartQuantity() {
+    const cartQuantity = calculateCartQuantatity();
+    document.querySelector('.js-checkout-quantity-header').innerText = `${cartQuantity} items`;
+  }
+
 updateCartQuantity();// initial call to set the quantity on page load
 
-let cartItemHTML = '';
-cart.forEach(cartItem => {
+function renderOrderSummary() {
+
+  let cartItemHTML = '';
+  cart.forEach(cartItem => {
     const productId = cartItem.id;
 
     let productFound;
     products.forEach(product => {
-        if(product.id === productId) {
-            productFound = product; 
-        }
+      if (product.id === productId) {
+        productFound = product;
+      }
     });
 
     let deliveryOptionId = cartItem.deliveryOptionId;
     let deliveryDate = '';
-    deliveryOptions.forEach(option =>{
-      if(option.id === deliveryOptionId){
+    deliveryOptions.forEach(option => {
+      if (option.id === deliveryOptionId) {
         const todaysDate = dayjs();
         const deliveryDay = todaysDate.add(option.deliveryDays, 'day');
         deliveryDate = deliveryDay.format('dddd,  MMMM D');
       }
     });
-    
-    cartItemHTML  += ` <div class="cart-item-container js-cart-item-container-${productFound.id}">
+
+    cartItemHTML += ` <div class="cart-item-container js-cart-item-container-${productFound.id}">
             <div class="delivery-date">
               Delivery date: ${deliveryDate}
             </div>
@@ -73,24 +80,24 @@ cart.forEach(cartItem => {
             </div>
           </div>
           `;
-    } );
+  });
 
-    function deliveryOptionsHTML(productFound, cartItem){
-     
-      let deliveryOptionsHTML = '';
+  function deliveryOptionsHTML(productFound, cartItem) {
 
-      deliveryOptions.forEach(option=>{
+    let deliveryOptionsHTML = '';
 
-        const todaysDate = dayjs();
-        const deliveryDate = todaysDate.add(option.deliveryDays, 'day');
-        const formattedDate = deliveryDate.format('dddd,  MMMM D');
+    deliveryOptions.forEach(option => {
 
-        const priceString = option.priceCents === 0 ? 'FREE Shipping' :  `${formatCurrency(option.priceCents)} - Shipping`;
+      const todaysDate = dayjs();
+      const deliveryDate = todaysDate.add(option.deliveryDays, 'day');
+      const formattedDate = deliveryDate.format('dddd,  MMMM D');
 
-        let isChecked = (cartItem.deliveryOptionId === option.id) ? 'checked' : '';
+      const priceString = option.priceCents === 0 ? 'FREE Shipping' : `${formatCurrency(option.priceCents)} - Shipping`;
 
-        deliveryOptionsHTML +=
-         ` <div class="delivery-option js-delivery-option" 
+      let isChecked = (cartItem.deliveryOptionId === option.id) ? 'checked' : '';
+
+      deliveryOptionsHTML +=
+        ` <div class="delivery-option js-delivery-option" 
               data-product-id="${productFound.id}" 
               data-delivery-option-id="${option.id}">
                   <input type="radio" ${isChecked}
@@ -105,72 +112,73 @@ cart.forEach(cartItem => {
                     </div>
                   </div>
                 </div>`;
-      });
-
-      return deliveryOptionsHTML;
-      
-    }
-
-    //console.log(cartItemHTML);
-    function updateCartQuantity(){
-      const cartQuantity = calculateCartQuantatity();
-      document.querySelector('.js-checkout-quantity-header').innerText = `${cartQuantity} items`;
-    }
-     
-    document.querySelector('.js-cart-summary').innerHTML = cartItemHTML;
-    document.querySelectorAll('.js-delete-item').forEach(button => {
-        button.addEventListener('click', () => {
-            const productId = button.dataset.productId;
-            //console.log(productId);
-            removeFromCart(productId);
-            document.querySelector(`.js-cart-item-container-${productId}`).remove();
-            updateCartQuantity();// update quantity after item is removed
-        });
     });
 
-    document.querySelectorAll('.js-update-quantity').forEach(button => {
-        button.addEventListener('click', () => {
-            const productId = button.dataset.productId;
-            document.querySelector(`.js-cart-item-container-${productId}`).classList.add('is-editing-quantity');
-        });
-    });
+    return deliveryOptionsHTML;
 
-    document.querySelectorAll('.js-save-quantity-link').forEach(button => {
-        button.addEventListener('click', () => {
-            saveQuantity(button);// update quantity after item is updated
-        });
-    });
+  }
 
-    document.querySelectorAll('.js-quantity-input').forEach(button => {
-       button.addEventListener('keydown', (event) => {
-            if(event.key === 'Enter'){
-                saveQuantity(button);// update quantity after item is updated
-            }
-        });
-    });
+  //console.log(cartItemHTML);
 
-    document.querySelectorAll('.js-delivery-option').
+
+  document.querySelector('.js-cart-summary').innerHTML = cartItemHTML;
+  document.querySelectorAll('.js-delete-item').forEach(button => {
+    button.addEventListener('click', () => {
+      const productId = button.dataset.productId;
+      //console.log(productId);
+      removeFromCart(productId);
+      document.querySelector(`.js-cart-item-container-${productId}`).remove();
+      updateCartQuantity();// update quantity after item is removed
+    });
+  });
+
+  document.querySelectorAll('.js-update-quantity').forEach(button => {
+    button.addEventListener('click', () => {
+      const productId = button.dataset.productId;
+      document.querySelector(`.js-cart-item-container-${productId}`).classList.add('is-editing-quantity');
+    });
+  });
+
+  document.querySelectorAll('.js-save-quantity-link').forEach(button => {
+    button.addEventListener('click', () => {
+      saveQuantity(button);// update quantity after item is updated
+    });
+  });
+
+  document.querySelectorAll('.js-quantity-input').forEach(button => {
+    button.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        saveQuantity(button);// update quantity after item is updated
+      }
+    });
+  });
+
+  document.querySelectorAll('.js-delivery-option').
     forEach((element) => {
       element.addEventListener('click', () => {
-        const {productId, deliveryOptionId} = element.dataset;
+        const { productId, deliveryOptionId } = element.dataset;
         updateDeliveryOption(productId, deliveryOptionId);
+        renderOrderSummary();
       });
     });
 
 
-function saveQuantity(button) {
-  const productId = button.dataset.productId;
-  console.log(productId);
-  
-  const newQuantity = document.querySelector('.js-quantity-input').value;
-  console.log(newQuantity);
-  //update quantity in cart array
-  updateQuantity(productId, newQuantity);
+  function saveQuantity(button) {
+    const productId = button.dataset.productId;
+    console.log(productId);
 
-  //update quantity on UI
-  document.querySelector('.js-quantity-label').innerText = newQuantity;
-  updateCartQuantity();
+    const newQuantity = document.querySelector('.js-quantity-input').value;
+    console.log(newQuantity);
+    //update quantity in cart array
+    updateQuantity(productId, newQuantity);
 
-  document.querySelector(`.js-cart-item-container-${productId}`).classList.remove('is-editing-quantity');
+    //update quantity on UI
+    document.querySelector('.js-quantity-label').innerText = newQuantity;
+    updateCartQuantity();
+
+    document.querySelector(`.js-cart-item-container-${productId}`).classList.remove('is-editing-quantity');
+  }
+
 }
-   
+
+renderOrderSummary();
