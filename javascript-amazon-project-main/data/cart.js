@@ -71,5 +71,15 @@ export function updateQuantity(productId, newQuantity){
     });
 }
 
+export function updateDeliveryOption(productId, deliveryOptionId){
+    
+    cart.forEach(item => {
+        if(item.id === productId) {
+            item.deliveryOptionId = deliveryOptionId;
+        } 
+    });
+
+    saveToLoacalStorage();
+}
 
 
